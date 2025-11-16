@@ -1,0 +1,115 @@
+<!-- templates/dashboard.html -->
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <nav class="col-md-3 col-lg-2 bg-dark text-white vh-100">
+            <div class="p-3">
+                <h4 class="mb-4">JGraphics</h4>
+                <div class="mb-4 p-3 bg-danger rounded">
+                    <small>{{ current_user.username }}</small><br>
+                    <small>{{ current_user.email }}</small>
+                </div>
+                <div class="nav flex-column">
+                    <a class="nav-link text-white active" href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+                    <a class="nav-link text-white" href="{{ url_for('admin_bookings') }}">Bookings</a>
+                    <a class="nav-link text-white" href="{{ url_for('admin_reports') }}">Reports</a>
+                    <a class="nav-link text-white" href="{{ url_for('change_password') }}">Change Password</a>
+                    <a class="nav-link text-white" href="{{ url_for('logout') }}">Logout</a>
+                </div>
+            </div>
+        </nav>
+
+        <main class="col-md-9 ms-sm-auto col-lg-10 p-4">
+            <h2 class="h3 mb-4">Dashboard</h2>
+            
+            <div class="row mb-4">
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-danger shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Total Bookings</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.total }}</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-warning shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">New Bookings</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.new }}</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-success shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Today's Bookings</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.today }}</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-danger shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Upcoming</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.upcoming }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-danger">Recent Bookings</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Date</th>
+                                    <th>Package</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in recent %}
+                                <tr>
+                                    <td>{{ booking.customer_name }}</td>
+                                    <td>{{ booking.booking_date.strftime('%b %d, %Y') }}</td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if booking.package == 'studio' %}bg-info
+                                            {% elif booking.package == 'outdoor' %}bg-success
+                                            {% elif booking.package == 'both' %}bg-warning text-dark
+                                            {% endif %}">
+                                            {{ booking.package.title() }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if booking.status == 'new' %}bg-warning text-dark
+                                            {% elif booking.status == 'confirmed' %}bg-primary
+                                            {% elif booking.status == 'completed' %}bg-success
+                                            {% else %}bg-secondary{% endif %}">
+                                            {{ booking.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

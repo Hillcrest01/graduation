@@ -1,0 +1,186 @@
+<!-- templates/reports.html -->
+{% extends "base.html" %}
+
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <nav class="col-md-3 col-lg-2 bg-dark text-white vh-100">
+            <div class="p-3">
+                <h4 class="mb-4">JGraphics</h4>
+                <div class="mb-4 p-3 bg-danger rounded">
+                    <small>{{ current_user.username }}</small><br>
+                    <small>{{ current_user.email }}</small>
+                </div>
+                <div class="nav flex-column">
+                    <a class="nav-link text-white" href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+                    <a class="nav-link text-white" href="{{ url_for('admin_bookings') }}">Bookings</a>
+                    <a class="nav-link text-white active" href="{{ url_for('admin_reports') }}">Reports</a>
+                    <a class="nav-link text-white" href="{{ url_for('change_password') }}">Change Password</a>
+                    <a class="nav-link text-white" href="{{ url_for('logout') }}">Logout</a>
+                </div>
+            </div>
+        </nav>
+
+        <main class="col-md-9 ms-sm-auto col-lg-10 p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="h3">Reports & Analytics</h2>
+                <a href="{{ url_for('download_pdf') }}" class="btn btn-danger">
+                    <svg width="16" height="16" fill="currentColor" class="me-2" viewBox="0 0 16 16">
+                        <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                        <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+                    </svg>
+                    Download PDF Report
+                </a>
+            </div>
+
+            <!-- Status Overview -->
+            <div class="row mb-4">
+                {% for status, count in status_counts.items() %}
+                <div class="col-xl-2 col-md-4 col-6 mb-3">
+                    <div class="card 
+                        {% if status == 'new' %}border-warning
+                        {% elif status == 'confirmed' %}border-primary
+                        {% elif status == 'completed' %}border-success
+                        {% else %}border-danger{% endif %}">
+                        <div class="card-body text-center">
+                            <h5 class="card-title 
+                                {% if status == 'new' %}text-warning
+                                {% elif status == 'confirmed' %}text-primary
+                                {% elif status == 'completed' %}text-success
+                                {% else %}text-danger{% endif %}">
+                                {{ count }}
+                            </h5>
+                            <p class="card-text text-muted text-capitalize">{{ status.replace('_', ' ') }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Detailed Statistics -->
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Bookings by Status</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Status</th>
+                                            <th>Count</th>
+                                            <th>Percentage</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% set total = status_counts.values() | sum %}
+                                        {% for status, count in status_counts.items() %}
+                                        <tr>
+                                            <td class="text-capitalize">{{ status.replace('_', ' ') }}</td>
+                                            <td>{{ count }}</td>
+                                            <td>
+                                                <div class="progress" style="height: 20px;">
+                                                    <div class="progress-bar 
+                                                        {% if status == 'new' %}bg-warning
+                                                        {% elif status == 'confirmed' %}bg-primary
+                                                        {% elif status == 'completed' %}bg-success
+                                                        {% else %}bg-danger{% endif %}" 
+                                                        style="width: {{ (count/total*100) if total > 0 else 0 }}%">
+                                                        {{ "%.1f"|format((count/total*100) if total > 0 else 0) }}%
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                        <tr class="table-danger">
+                                            <td><strong>Total</strong></td>
+                                            <td><strong>{{ total }}</strong></td>
+                                            <td><strong>100%</strong></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Quick Actions</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a href="{{ url_for('admin_bookings') }}?status=new" class="btn btn-warning">
+                                    View New Bookings ({{ status_counts.get('new', 0) }})
+                                </a>
+                                <a href="{{ url_for('admin_bookings') }}?status=confirmed" class="btn btn-primary">
+                                    View Confirmed ({{ status_counts.get('confirmed', 0) }})
+                                </a>
+                                <a href="{{ url_for('admin_bookings') }}?status=photos_ready" class="btn btn-danger">
+                                    Ready for Delivery ({{ status_counts.get('photos_ready', 0) }})
+                                </a>
+                                <a href="{{ url_for('admin_bookings') }}" class="btn btn-secondary">
+                                    View All Bookings
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Recent Bookings Summary</h5>
+                </div>
+                <div class="card-body">
+                    {% set recent_bookings = bookings[:10] %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Date</th>
+                                    <th>Package</th>
+                                    <th>Status</th>
+                                    <th>Photo Link</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in recent_bookings %}
+                                <tr>
+                                    <td>{{ booking.customer_name }}</td>
+                                    <td>{{ booking.booking_date.strftime('%b %d, %Y') }}</td>
+                                    <td class="text-capitalize">{{ booking.package }}</td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if booking.status == 'new' %}bg-warning
+                                            {% elif booking.status == 'confirmed' %}bg-primary
+                                            {% elif booking.status == 'completed' %}bg-success
+                                            {% else %}bg-secondary{% endif %}">
+                                            {{ booking.status }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if booking.photo_link %}
+                                            <a href="{{ booking.photo_link }}" target="_blank" class="btn btn-sm btn-outline-danger">View Photos</a>
+                                        {% else %}
+                                            <span class="text-muted">Not added</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

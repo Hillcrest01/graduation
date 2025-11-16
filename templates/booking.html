@@ -1,0 +1,57 @@
+<!-- templates/booking.html -->
+{% extends "base.html" %}
+
+{% block title %}Book Now{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="text-center mb-4">
+                <h1 class="text-danger">JGraphics Photography</h1>
+                <p class="text-muted">Graduation Photo Booking</p>
+            </div>
+            
+            <div class="card shadow">
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('book') }}">
+                        <div class="mb-3">
+                            <label class="form-label">Full Name *</label>
+                            <input type="text" name="customer_name" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email * (to share the photos link)</label>
+                            <input type="email" name="email" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Phone * (For follow up and reminders)</label>
+                            <input type="text" name="phone" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Booking Date *</label>
+                            <input type="date" min="{{ today }}" name="booking_date" class="form-control" required>
+                        </div>
+                        <!-- <div class="mb-3">
+                            <label class="form-label">Booking Time</label>
+                            <input type="time" name="booking_time" class="form-control" value="09:00">
+                        </div> -->
+                        <div class="mb-3">
+                            <label class="form-label">Package</label>
+                            <select name="package" class="form-select">
+                                <option value="studio">Studio</option>
+                                <option value="outdoor">Outdoor</option>
+                                <option value="both">Outdoor & Studio</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Special Requests</label>
+                            <textarea name="special_requests" class="form-control" rows="3"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-danger w-100">Book Session</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
